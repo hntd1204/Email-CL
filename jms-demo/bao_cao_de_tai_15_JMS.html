@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Đề Tài 15 - JMS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+        :root {
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --blue-border: #bfdbfe;
+            --green: #16a34a;
+            --green-light: #f0fdf4;
+            --green-border: #bbf7d0;
+            --purple: #7c3aed;
+            --purple-light: #f5f3ff;
+            --purple-border: #ddd6fe;
+            --orange: #d97706;
+            --orange-light: #fffbeb;
+            --orange-border: #fde68a;
+            --red: #dc2626;
+            --red-light: #fef2f2;
+            --red-border: #fecaca;
+            --gray: #6b7280;
+            --gray-light: #f9fafb;
+            --gray-border: #e5e7eb;
+            --dark: #111827;
+            --text: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8faff 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #1e40af, #4f46e5);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 40px rgba(37, 99, 235, 0.3);
+            text-align: center;
+        }
+
+        .header .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.85;
+        }
+
+        .meta {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .meta span {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        /* CARD */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+            border: 1px solid var(--gray-border);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            margin: 20px 0 12px;
+        }
+
+        /* ARCH DIAGRAM */
+        .arch-box {
+            background: var(--dark);
+            color: #e5e7eb;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .arch-box .q {
+            color: #60a5fa;
+        }
+
+        .arch-box .t {
+            color: #c084fc;
+        }
+
+        .arch-box .db {
+            color: #34d399;
+        }
+
+        .arch-box .s {
+            color: #fbbf24;
+        }
+
+        .arch-box .b {
+            color: #f9a8d4;
+        }
+
+        /* FLOW STEPS */
+        .flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--gray-border);
+            position: relative;
+        }
+
+        .flow-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: var(--blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content strong {
+            display: block;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .step-content span {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: #f3f4f6;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #7c3aed;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        th {
+            background: #1e40af;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--gray-border);
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) td {
+            background: var(--gray-light);
+        }
+
+        tr:hover td {
+            background: var(--blue-light);
+        }
+
+        /* BADGE */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: var(--green-light);
+            color: var(--green);
+            border: 1px solid var(--green-border);
+        }
+
+        .badge-blue {
+            background: var(--blue-light);
+            color: var(--blue);
+            border: 1px solid var(--blue-border);
+        }
+
+        .badge-purple {
+            background: var(--purple-light);
+            color: var(--purple);
+            border: 1px solid var(--purple-border);
+        }
+
+        .stars {
+            color: #f59e0b;
+            font-size: 14px;
+        }
+
+        /* SCORE GRID */
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .score-item {
+            background: var(--blue-light);
+            border: 1px solid var(--blue-border);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .score-item .label {
+            font-size: 12px;
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        .score-item .stars {
+            font-size: 16px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* DEMO STEPS */
+        .demo-section {
+            background: var(--gray-light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--blue);
+        }
+
+        .demo-section.queue {
+            border-left-color: #2563eb;
+        }
+
+        .demo-section.topic {
+            border-left-color: #7c3aed;
+        }
+
+        .demo-section.sse {
+            border-left-color: #059669;
+        }
+
+        .demo-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .demo-steps li {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            font-size: 13px;
+            border: 1px solid var(--gray-border);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .demo-steps li .num {
+            width: 20px;
+            height: 20px;
+            background: var(--blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .demo-section.topic .demo-steps li .num {
+            background: var(--purple);
+        }
+
+        .demo-section.sse .demo-steps li .num {
+            background: #059669;
+        }
+
+        /* TERMINAL */
+        .terminal {
+            background: #1a1a2e;
+            color: #a5f3fc;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin: 8px 0;
+            line-height: 1.7;
+        }
+
+        .terminal .gr {
+            color: #86efac;
+        }
+
+        .terminal .yl {
+            color: #fde68a;
+        }
+
+        .terminal .rd {
+            color: #fca5a5;
+        }
+
+        /* Q&A */
+        .qa-item {
+            border: 1px solid var(--gray-border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .qa-q {
+            background: linear-gradient(90deg, #1e40af, #4f46e5);
+            color: white;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .qa-a {
+            padding: 14px 18px;
+            font-size: 13.5px;
+            line-height: 1.7;
+            background: var(--blue-light);
+        }
+
+        .qa-a table {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        /* API TABLE */
+        .api-row td:first-child {
+            font-weight: 700;
+        }
+
+        .method-post {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .method-get {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* ALERT */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 13.5px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .alert-important {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .alert-tip {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* FILE TREE */
+        .file-tree {
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 2;
+        }
+
+        .file-tree .dir {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .file-tree .comment {
+            color: #475569;
+            font-size: 11px;
+        }
+
+        /* COMPARISON */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .compare-box {
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .compare-box.queue {
+            background: var(--blue-light);
+            border: 2px solid var(--blue-border);
+        }
+
+        .compare-box.topic {
+            background: var(--purple-light);
+            border: 2px solid var(--purple-border);
+        }
+
+        .compare-box h4 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .compare-box.queue h4 {
+            color: var(--blue);
+        }
+
+        .compare-box.topic h4 {
+            color: var(--purple);
+        }
+
+        .compare-box ul {
+            list-style: none;
+            font-size: 13px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .compare-box ul li::before {
+            content: "→ ";
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="tag">ĐỀ TÀI 15</div>
+            <h1>☕ Java Message Service (JMS)</h1>
+            <p>Xử lý Message Bất Đồng Bộ với Apache ActiveMQ Artemis</p>
+            <div class="meta">
+                <span>📅 10/03/2026</span>
+                <span>⚙️ Spring Boot 3.2.4</span>
+                <span>🔥 ActiveMQ Artemis</span>
+                <span>🗄️ MySQL</span>
+            </div>
+        </div>
+
+        <!-- 1. KIẾN TRÚC -->
+        <div class="card">
+            <h2>🏗️ 1. Kiến Trúc Hệ Thống</h2>
+            <div class="arch-box"><span class="b">┌──────────┐</span> POST /send <span
+                    class="b">┌─────────────────┐</span> save PENDING <span class="b">┌──────────────┐</span>
+                <span class="b">│ Browser ├──────────────────────►│ JmsWebCtrl ├──────────────►│ MySQL DB │</span>
+                <span class="b">│(Frontend)│◄──── SSE stream ──────┤ + JmsSender │ │ MessageLog │</span>
+                <span class="b">└──────────┘</span> <span class="b">└────────┬────────┘</span> update SUC <span
+                    class="b">└──────▲───────┘</span>
+                │ convertAndSend │
+                <span class="q">┌────────────▼──────────────────────────────────┐</span>
+                <span class="q">│ Apache ActiveMQ Artemis (Embedded) │</span>
+                <span class="q">│ ┌────────────────────┐ ┌─────────────────┐ │</span>
+                <span class="q">│ │ QUEUE │ │ TOPIC │ │</span>
+                <span class="q">│ │ demo-async-queue │ │ demo-broadcast │ │</span>
+                <span class="q">│ └─────────┬──────────┘ └────────┬────────┘ │</span>
+                <span class="q">└─────────────┼────────────────────────┼────────────┘</span>
+                @JmsListener │ │ @JmsListener (Topic)
+                <span class="s">┌────────▼────────┐</span> <span class="t">┌──────┴──────┐ ┌───────────────┐</span>
+                <span class="s">│ JmsReceiver │</span> <span class="t">│ SubscriberA │ │ SubscriberB │</span>
+                <span class="s">│ (3s processing) │</span> <span class="t">│Phong Mkt │ │Phong IT │</span>
+                <span class="s">└────────┬────────┘</span> <span class="t">└──────┬──────┘ └───────┬───────┘</span>
+                │ │ │
+                notify SSE│◄──────────────────────┘───────────────┘
+                <span class="db">┌────────▼────────┐</span>
+                <span class="db">│ SseNotify │</span>──────► Browser cập nhật real-time
+                <span class="db">│ Service │</span>
+                <span class="db">└─────────────────┘</span>
+            </div>
+        </div>
+
+        <!-- 2. FILE -->
+        <div class="card">
+            <h2>📁 2. Danh Sách File & Vai Trò</h2>
+            <div class="file-tree">
+                <span class="dir">jms-demo/</span>
+                ├── pom.xml <span class="comment"># Maven dependencies</span>
+                └── src/main/
+                ├── java/com/example/jmsdemo/
+                │ ├── <span class="dir">JmsDemoApplication.java</span> <span class="comment"># @SpringBootApplication
+                    @EnableJms</span>
+                │ ├── config/<span class="dir">JmsConfig.java</span> <span class="comment"># Factory + Jackson Converter
+                    + Topic Factory</span>
+                │ ├── model/
+                │ │ ├── <span class="dir">EmailMessage.java</span> <span class="comment"># DTO truyen trong Queue</span>
+                │ │ └── <span class="dir">MessageLog.java</span> <span class="comment"># Entity DB: id, recipient,
+                    subject, body, status</span>
+                │ ├── repository/
+                │ │ └── <span class="dir">MessageLogRepository.java</span> <span class="comment"># JPA Repository</span>
+                │ ├── service/
+                │ │ ├── <span class="dir">JmsSender.java</span> <span class="comment"># Producer:
+                    JmsTemplate.convertAndSend()</span>
+                │ │ ├── <span class="dir">JmsReceiver.java</span> <span class="comment"># Consumer: @JmsListener, delay
+                    3s, cap nhat DB</span>
+                │ │ ├── <span class="dir">TopicPublisher.java</span> <span class="comment"># Publisher: broadcast len
+                    Topic</span>
+                │ │ ├── <span class="dir">TopicSubscriberA.java</span> <span class="comment"># Subscriber A - Phong
+                    Marketing</span>
+                │ │ ├── <span class="dir">TopicSubscriberB.java</span> <span class="comment"># Subscriber B - Phong
+                    IT</span>
+                │ │ └── <span class="dir">SseNotificationService.java</span> <span class="comment"># Push real-time ve
+                    Browser qua SSE</span>
+                │ └── controller/
+                │ └── <span class="dir">JmsWebController.java</span> <span class="comment"># 5 REST API endpoints</span>
+                └── resources/
+                ├── application.properties <span class="comment"># server port + MySQL + Artemis config</span>
+                └── static/<span class="dir">index.html</span> <span class="comment"># Giao dien web</span>
+            </div>
+
+            <br>
+            <table>
+                <tr>
+                    <th>File</th>
+                    <th>Annotation chính</th>
+                    <th>Vai trò</th>
+                </tr>
+                <tr>
+                    <td><code>JmsConfig.java</code></td>
+                    <td><code>@Configuration @Bean</code></td>
+                    <td>Factory Queue/Topic, Jackson converter</td>
+                </tr>
+                <tr>
+                    <td><code>JmsSender.java</code></td>
+                    <td><code>@Service JmsTemplate</code></td>
+                    <td>Producer: đẩy message vào Queue</td>
+                </tr>
+                <tr>
+                    <td><code>JmsReceiver.java</code></td>
+                    <td><code>@Service @JmsListener</code></td>
+                    <td>Consumer: xử lý bất đồng bộ, cập nhật DB</td>
+                </tr>
+                <tr>
+                    <td><code>TopicPublisher.java</code></td>
+                    <td><code>@Service</code></td>
+                    <td>Broadcast đến tất cả Subscriber</td>
+                </tr>
+                <tr>
+                    <td><code>TopicSubscriberA/B.java</code></td>
+                    <td><code>@Service @JmsListener</code></td>
+                    <td>2 Subscriber nhận từ Topic</td>
+                </tr>
+                <tr>
+                    <td><code>SseNotificationService</code></td>
+                    <td><code>@Service SseEmitter</code></td>
+                    <td>Push real-time về Browser</td>
+                </tr>
+                <tr>
+                    <td><code>MessageLog.java</code></td>
+                    <td><code>@Entity</code></td>
+                    <td>Lưu trạng thái PENDING→SUCCESS/FAILED</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 3. ĐÁNH GIÁ -->
+        <div class="card">
+            <h2>📊 3. Kết Quả Đánh Giá</h2>
+            <table>
+                <tr>
+                    <th>#</th>
+                    <th>Tiêu chí</th>
+                    <th>Trạng thái</th>
+                    <th>Chi tiết</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td><strong>JMS Producer (Queue)</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td><code>JmsTemplate.convertAndSend()</code></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td><strong>JMS Consumer (Queue)</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td><code>@JmsListener</code> + delay 3 giây</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td><strong>Message Broker</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>ActiveMQ Artemis embedded</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td><strong>Bất đồng bộ Non-blocking</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>HTTP trả về ngay, xử lý background</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td><strong>Topic Pub/Sub</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>2 Subscriber nhận cùng lúc</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td><strong>JSON Message Converter</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>Jackson serialize Java ↔ JSON</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td><strong>Persistence MySQL</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>PENDING → SUCCESS / FAILED</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td><strong>Error Handling FAILED</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>Catch Exception → set FAILED + SSE</td>
+                </tr>
+                <tr>
+                    <td>9</td>
+                    <td><strong>Real-time Notification</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>Server-Sent Events (SSE)</td>
+                </tr>
+                <tr>
+                    <td>10</td>
+                    <td><strong>Giao diện Web</strong></td>
+                    <td><span class="badge badge-green">✅ Hoàn thành</span></td>
+                    <td>Form + Inbox + Activity Stream</td>
+                </tr>
+            </table>
+
+            <br>
+            <div class="score-grid">
+                <div class="score-item">
+                    <div class="label">Kiến trúc JMS</div><span class="stars">⭐⭐⭐⭐⭐</span>
+                </div>
+                <div class="score-item">
+                    <div class="label">Bất đồng bộ</div><span class="stars">⭐⭐⭐⭐⭐</span>
+                </div>
+                <div class="score-item">
+                    <div class="label">Queue + Topic</div><span class="stars">⭐⭐⭐⭐⭐</span>
+                </div>
+                <div class="score-item">
+                    <div class="label">Persistence + Error</div><span class="stars">⭐⭐⭐⭐⭐</span>
+                </div>
+                <div class="score-item">
+                    <div class="label">Real-time SSE</div><span class="stars">⭐⭐⭐⭐⭐</span>
+                </div>
+                <div class="score-item" style="background:#fff7ed; border-color:#fed7aa;">
+                    <div class="label" style="color:#c2410c;">TỔNG THỂ</div>
+                    <span class="stars">🏆 ~95%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. DEMO -->
+        <div class="card">
+            <h2>🖥️ 4. Hướng Dẫn Demo</h2>
+
+            <h3>Bước 0 — Chuẩn bị</h3>
+            <ul style="padding-left: 20px; font-size: 14px; line-height: 2.2;">
+                <li>Bật <strong>XAMPP</strong> → Start <strong>Apache</strong> và <strong>MySQL</strong></li>
+                <li>Tạo database <code>jms_demo_db</code> nếu chưa có</li>
+                <li>Chạy <code>JmsDemoApplication.java</code> trong IDE</li>
+                <li>Mở trình duyệt: <code>http://localhost:8000</code></li>
+            </ul>
+            <div class="alert alert-tip"><span class="alert-icon">💡</span><span>Mở thêm cửa sổ Console của IDE song
+                    song với Browser để giảng viên thấy log Java chạy real-time.</span></div>
+
+            <div class="demo-section queue">
+                <div class="demo-title">🟦 Demo 1: QUEUE (Point-to-Point) — Bất Đồng Bộ</div>
+                <ul class="demo-steps">
+                    <li>
+                        <div class="num">1</div>
+                        <div>Điền form: <strong>To</strong> = <code>demo@example.com</code> | <strong>Subject</strong> =
+                            <code>Don hang 001</code> | <strong>Body</strong> = nội dung bất kỳ</div>
+                    </li>
+                    <li>
+                        <div class="num">2</div>
+                        <div>Bấm <strong>"Send to Queue"</strong></div>
+                    </li>
+                    <li>
+                        <div class="num">3</div>
+                        <div>
+                            <strong>Ngay lập tức</strong> → Activity Stream hiện:
+                            <div class="terminal"><span class="gr">[Queue Producer]</span> Message accepted for
+                                asynchronous processing</div>
+                            Nói: <em>"HTTP đã trả về ngay, không cần chờ xử lý!"</em>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">4</div>
+                        <div>
+                            <strong>Sau 3 giây</strong> → Activity Stream tự động hiện:
+                            <div class="terminal"><span class="gr">Consumer xu ly THANH CONG:</span> Email [Don hang
+                                001] da gui den [demo@example.com]</div>
+                            Nói: <em>"Consumer ở background mới xử lý xong và push về!"</em>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="num">5</div>
+                        <div>Bấm <strong>Refresh Logs</strong> → Bảng DB hiện badge <code>SUCCESS</code>, thời gian
+                            ~3.1s</div>
+                    </li>
+                    <li>
+                        <div class="num">6</div>
+                        <div>Cuộn xuống <strong>Hộp Thư Đến</strong> → Nhập email → Kiểm tra → Thấy nội dung Body thư
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="demo-section topic">
+                <div class="demo-title">📢 Demo 2: TOPIC (Publish/Subscribe) — Broadcast</div>
+
+                <div class="compare-grid" style="margin-bottom: 14px;">
+                    <div class="compare-box queue">
+                        <h4>🟦 QUEUE</h4>
+                        <ul>
+                            <li>1 message → <strong>1 Consumer</strong> nhận</li>
+                            <li>Các Consumer cạnh tranh nhau</li>
+                            <li>Dùng: gửi email cụ thể</li>
+                        </ul>
+                    </div>
+                    <div class="compare-box topic">
+                        <h4>📢 TOPIC</h4>
+                        <ul>
+                            <li>1 message → <strong>TẤT CẢ</strong> nhận</li>
+                            <li>Không cạnh tranh - cộng đồng</li>
+                            <li>Dùng: broadcast thông báo</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <ul class="demo-steps">
+                    <li>
+                        <div class="num">1</div>
+                        <div>Nhập vào ô broadcast: <code>Hop toan cong ty luc 9h sang mai!</code></div>
+                    </li>
+                    <li>
+                        <div class="num">2</div>
+                        <div>Bấm <strong>"Broadcast"</strong> màu tím</div>
+                    </li>
+                    <li>
+                        <div class="num">3</div>
+                        <div>
+                            Activity Stream ngay lập tức hiện <strong>2 dòng</strong>:
+                            <div class="terminal">
+                                <span class="yl">[Subscriber A - Phong Marketing]</span> Da nhan broadcast: "Hop toan
+                                cong ty..."
+                                <span class="yl">[Subscriber B - Phong IT]</span> Da nhan broadcast: "Hop toan cong
+                                ty..."
+                            </div>
+                            Nói: <em>"1 message → 2 Subscriber đều nhận — đây là Pub/Sub!"</em>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="demo-section sse">
+                <div class="demo-title">📡 Demo 3: SSE Real-time — Không cần F5</div>
+                <ul class="demo-steps">
+                    <li>
+                        <div class="num">1</div>
+                        <div>Gửi liên tiếp 3-4 email</div>
+                    </li>
+                    <li>
+                        <div class="num">2</div>
+                        <div>Quan sát Activity Stream <strong>tự cập nhật</strong> sau mỗi 3 giây</div>
+                    </li>
+                    <li>
+                        <div class="num">3</div>
+                        <div>Nói: <em>"Server-Sent Events — kết nối một chiều Server → Browser, không cần reload
+                                trang"</em></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. Q&A -->
+        <div class="card">
+            <h2>❓ 5. Câu Hỏi Bảo Vệ & Trả Lời</h2>
+
+            <div class="qa-item">
+                <div class="qa-q">Q1: JMS là gì? Tại sao dùng JMS?</div>
+                <div class="qa-a">JMS (Java Message Service) là API chuẩn Java EE cho phép ứng dụng giao tiếp qua
+                    <strong>message bất đồng bộ</strong> thay vì gọi trực tiếp. Dùng khi cần: <strong>tách biệt</strong>
+                    Producer/Consumer, <strong>xử lý bất đồng bộ</strong> (gửi email, thông báo), không làm chậm HTTP
+                    response.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q2: Queue và Topic khác nhau thế nào?</div>
+                <div class="qa-a">
+                    <table>
+                        <tr>
+                            <th></th>
+                            <th>Queue (Point-to-Point)</th>
+                            <th>Topic (Pub/Sub)</th>
+                        </tr>
+                        <tr>
+                            <td>Số Consumer nhận</td>
+                            <td>Chỉ <strong>1</strong></td>
+                            <td><strong>Tất cả</strong> Subscriber</td>
+                        </tr>
+                        <tr>
+                            <td>Cạnh tranh</td>
+                            <td>Có</td>
+                            <td>Không</td>
+                        </tr>
+                        <tr>
+                            <td>Ví dụ trong bài</td>
+                            <td>Gửi email cụ thể</td>
+                            <td>Broadcast toàn công ty</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q3: ActiveMQ Artemis đóng vai trò gì?</div>
+                <div class="qa-a">Artemis là <strong>Message Broker</strong> — trung gian lưu và phân phát message. Dùng
+                    chế độ <strong>embedded</strong> — nhúng thẳng vào Spring Boot, không cần cài riêng. Quản lý Queue
+                    <code>demo-async-queue</code> và Topic <code>demo-broadcast-topic</code>.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q4: Tại sao HTTP trả về ngay mà không chờ 3 giây?</div>
+                <div class="qa-a"><code>JmsSender</code> chỉ <strong>đẩy vào Queue</strong> rồi return ngay. Consumer
+                    (<code>JmsReceiver</code>) chạy trên <strong>thread riêng biệt</strong> do Spring quản lý — xử lý 3
+                    giây song song, không block HTTP thread. Đây chính là bản chất <strong>asynchronous</strong>.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q5: @JmsListener hoạt động thế nào?</div>
+                <div class="qa-a">Spring tạo <code>MessageListenerContainer</code> chạy nền, liên tục poll Queue/Topic.
+                    Khi có message, Spring <strong>tự động deserialize</strong> JSON → Java Object và gọi method có
+                    <code>@JmsListener</code>. Developer không cần viết code polling thủ công.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q6: Tại sao dùng Jackson MessageConverter?</div>
+                <div class="qa-a">JMS mặc định chỉ truyền <code>String</code>, <code>byte[]</code>,
+                    <code>Serializable</code>. Để truyền Java Object (<code>EmailMessage</code>) tiện lợi, dùng
+                    <code>MappingJackson2MessageConverter</code>:<br>• <strong>Gửi:</strong> Java Object → JSON
+                    String<br>• <strong>Nhận:</strong> JSON String → Java Object</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q7: SSE là gì? Tại sao không dùng WebSocket?</div>
+                <div class="qa-a">SSE là giao thức <strong>một chiều Server → Client</strong> qua HTTP. Chọn SSE vì
+                    luồng chỉ cần Server → Browser, đơn giản hơn WebSocket, không cần thư viện ngoài, hỗ trợ
+                    <strong>auto-reconnect</strong> sẵn có.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q8: Tại sao lưu PENDING trước khi đẩy vào Queue?</div>
+                <div class="qa-a">Đảm bảo <strong>tính nhất quán</strong>. Nếu lưu sau: message vào Queue → Consumer xử
+                    lý xong → DB chưa có record → lỗi khi update SUCCESS. Lưu PENDING trước → Consumer luôn tìm được
+                    record để cập nhật.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q9: Nếu Consumer lỗi giữa chừng, message có mất không?</div>
+                <div class="qa-a">Với auto-acknowledge hiện tại, message có thể mất. Production cần
+                    <strong>transactional consumer</strong> hoặc <strong>manual acknowledgment</strong> để requeue nếu
+                    lỗi. Bài demo nguyên lý cơ bản và đã có xử lý FAILED trong DB + SSE thông báo.</div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-q">Q10: Giải thích luồng đầy đủ từ "Send" đến "SUCCESS"?</div>
+                <div class="qa-a">
+                    <div class="flow">
+                        <div class="flow-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content"><strong>Browser</strong><span>Gửi
+                                    <code>POST /api/messages/send</code> với JSON payload</span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content"><strong>JmsWebController</strong><span>Nhận request → gọi
+                                    <code>JmsSender.sendMessage()</code></span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">3</div>
+                            <div class="step-content"><strong>JmsSender</strong><span>Lưu <code>MessageLog</code> vào
+                                    MySQL với status <code>PENDING</code></span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">4</div>
+                            <div class="step-content"><strong>JmsSender</strong><span>Gọi
+                                    <code>jmsTemplate.convertAndSend()</code> → serialize Object → JSON → đẩy vào
+                                    Artemis Queue</span></div>
+                        </div>
+                        <div class="flow-step"
+                            style="background: #f0fdf4; border-radius: 8px; padding: 10px; border: 1px solid #bbf7d0;">
+                            <div class="step-num" style="background:#16a34a">5</div>
+                            <div class="step-content"><strong>HTTP trả về
+                                    NGAY</strong><span><code>"Message accepted for asynchronous processing"</code></span>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">6</div>
+                            <div class="step-content"><strong>JmsReceiver</strong><span>Thread nền nhận message từ Queue
+                                    qua <code>@JmsListener</code></span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">7</div>
+                            <div class="step-content"><strong>JmsReceiver</strong><span>Xử lý:
+                                    <code>Thread.sleep(3000)</code> giả lập gửi email</span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">8</div>
+                            <div class="step-content"><strong>JmsReceiver</strong><span>Cập nhật DB:
+                                    <code>PENDING</code> → <code>SUCCESS</code></span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">9</div>
+                            <div class="step-content"><strong>JmsReceiver</strong><span>Gọi
+                                    <code>SseNotificationService.notifyFrontend()</code></span></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-num">10</div>
+                            <div class="step-content"><strong>SseNotificationService</strong><span>Push event đến tất cả
+                                    <code>SseEmitter</code> đang kết nối</span></div>
+                        </div>
+                        <div class="flow-step"
+                            style="background: #f0fdf4; border-radius: 8px; padding: 10px; border: 1px solid #bbf7d0;">
+                            <div class="step-num" style="background:#16a34a">11</div>
+                            <div class="step-content"><strong>Browser</strong><span>Nhận SSE event → hiển thị "THANH
+                                    CONG" trên Activity Stream</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. API -->
+        <div class="card">
+            <h2>🔗 6. API Endpoints</h2>
+            <table>
+                <tr>
+                    <th>Method</th>
+                    <th>URL</th>
+                    <th>Mô tả</th>
+                </tr>
+                <tr class="api-row">
+                    <td><span class="method-post">POST</span></td>
+                    <td><code>/api/messages/send</code></td>
+                    <td>Gửi message vào Queue JMS</td>
+                </tr>
+                <tr class="api-row">
+                    <td><span class="method-post">POST</span></td>
+                    <td><code>/api/messages/publish-topic</code></td>
+                    <td>Broadcast lên Topic</td>
+                </tr>
+                <tr class="api-row">
+                    <td><span class="method-get">GET</span></td>
+                    <td><code>/api/messages/stream</code></td>
+                    <td>Kết nối SSE real-time</td>
+                </tr>
+                <tr class="api-row">
+                    <td><span class="method-get">GET</span></td>
+                    <td><code>/api/messages/logs</code></td>
+                    <td>Xem toàn bộ DB logs</td>
+                </tr>
+                <tr class="api-row">
+                    <td><span class="method-get">GET</span></td>
+                    <td><code>/api/messages/inbox?email=</code></td>
+                    <td>Xem thư SUCCESS của 1 email</td>
+                </tr>
+            </table>
+
+            <div class="alert alert-important" style="margin-top: 20px;">
+                <span class="alert-icon">⚠️</span>
+                <span><strong>Trước bảo vệ:</strong> Restart app sau mỗi lần sửa code Java. Xóa dữ liệu cũ trong DB để
+                    demo sạch.</span>
+            </div>
+            <div class="alert alert-tip">
+                <span class="alert-icon">💡</span>
+                <span><strong>Tip ấn tượng:</strong> Chia đôi màn hình — Console IDE bên trái + Browser bên phải. Demo
+                    Queue: giảng viên thấy log Java đồng thời với SSE cập nhật = rất chuyên nghiệp!</span>
+            </div>
+        </div>
+
+        <div style="text-align:center; padding: 20px; color: #9ca3af; font-size: 13px;">
+            Đề tài 15 — JMS Demo | Spring Boot 3.2.4 | 10/03/2026
+        </div>
+
+    </div>
+</body>
+
+</html>

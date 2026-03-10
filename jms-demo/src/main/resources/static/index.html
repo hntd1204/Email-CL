@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JMS Async Processing Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #statusList {
+            background: #e9ecef;
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 4px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            list-style-type: none;
+        }
+
+        #statusList li {
+            padding: 8px;
+            border-bottom: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        #statusList li:last-child {
+            border-bottom: none;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        /* Badge trạng thái */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-success {
+            background: #d1e7dd;
+            color: #0a3622;
+        }
+
+        .badge-failed {
+            background: #f8d7da;
+            color: #58151c;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>JMS Email Sender Demo</h1>
+        <p>Send a message asynchronously. It takes 3 seconds to process on the server.</p>
+
+        <!-- ===== PHẦN 1: QUEUE (Point-to-Point) ===== -->
+        <div style="border: 2px solid #007bff; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+            <h3 style="margin-top:0; color:#0056b3;">🟦 Mô hình QUEUE (Point-to-Point)</h3>
+            <p style="font-size:13px; color:#555;">Một Producer gửi → Chỉ <strong>một</strong> Consumer nhận và xử lý.
+            </p>
+
+            <form id="messageForm">
+                <div class="form-group">
+                    <label for="to">Recipient (To:)</label>
+                    <input type="email" id="to" name="to" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required placeholder="Hello World">
+                </div>
+                <div class="form-group">
+                    <label for="body">Body</label>
+                    <textarea id="body" name="body" rows="3" required
+                        placeholder="Type your message here..."></textarea>
+                </div>
+                <button type="submit">📤 Send to Queue</button>
+            </form>
+        </div>
+
+        <!-- ===== PHẦN 2: TOPIC (Publish/Subscribe) ===== -->
+        <div
+            style="border: 2px solid #6f42c1; border-radius: 8px; padding: 20px; margin-bottom: 20px; background-color: #f8f5ff;">
+            <h3 style="margin-top:0; color:#4a0e8f;">📢 Mô hình TOPIC (Publish/Subscribe)</h3>
+            <p style="font-size:13px; color:#555;">
+                Một Publisher gửi → <strong>TẤT CẢ</strong> Subscriber đều nhận cùng lúc.<br>
+                Demo có <strong>2 Subscriber</strong>: Phòng Marketing &amp; Phòng IT.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="announcement"
+                    placeholder="Nhập thông báo broadcast (VD: Họp toàn công ty lúc 9h)"
+                    style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                <button onclick="publishTopic()" style="width: auto; background-color: #6f42c1; white-space: nowrap;">
+                    📢 Broadcast
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== SSE STREAM ===== -->
+        <h3 style="margin-top: 30px;">📡 Server Activity Stream (SSE - Real-time)</h3>
+        <p style="font-size:13px; color:#555;">Luồng sự kiện từ Server, bao gồm cả Queue và Topic, cập nhật tức thời
+            không cần F5.</p>
+        <ul id="statusList">
+            <li><i>Connecting to server stream...</i></li>
+        </ul>
+
+        <!-- ===== DATABASE LOGS ===== -->
+        <h3 style="margin-top: 30px;">🗄️ Database Logs (Trạng thái Queue Messages)</h3>
+        <button onclick="loadLogs()" style="margin-bottom: 15px; background-color: #28a745; width: auto;">
+            🔄 Refresh Logs
+        </button>
+        <table border="1" style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+            <thead style="background-color: #343a40; color: white;">
+                <tr>
+                    <th style="padding: 8px;">ID</th>
+                    <th style="padding: 8px;">Recipient</th>
+                    <th style="padding: 8px;">Subject</th>
+                    <th style="padding: 8px;">Status</th>
+                    <th style="padding: 8px;">Thời gian xử lý</th>
+                </tr>
+            </thead>
+            <tbody id="logTableBody">
+                <tr>
+                    <td colspan="5" style="text-align:center; padding:12px; color:#888;">Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ===== HỘP THƯ ĐẾN ===== -->
+        <div
+            style="margin-top: 40px; padding: 20px; border-radius: 8px; border: 2px solid #007bff; background-color: #f1f8ff;">
+            <h3 style="margin-top: 0; color: #0056b3;">📩 Hộp Thư Đến (Inbox)</h3>
+            <p style="font-size: 14px; margin-bottom: 15px;">Kiểm tra email đã được Consumer xử lý xong (status =
+                SUCCESS) chưa:</p>
+            <div style="display: flex; gap: 10px;">
+                <input type="email" id="checkEmail" placeholder="Ví dụ: khachhang@gmail.com"
+                    style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                <button onclick="checkInbox()" style="width: auto; background-color: #ff9800;">Kiểm tra 📬</button>
+            </div>
+
+            <div id="inboxMessages"
+                style="margin-top: 15px; padding: 15px; background: white; border: 1px solid #ddd; border-radius: 4px; display: none;">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== QUEUE: Gửi message =====
+        document.getElementById("messageForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const button = event.target.querySelector("button");
+            button.disabled = true;
+            button.innerText = "Sending to Queue...";
+
+            const payload = {
+                to: document.getElementById("to").value,
+                subject: document.getElementById("subject").value,
+                body: document.getElementById("body").value
+            };
+
+            try {
+                const response = await fetch('/api/messages/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                addLog("🟦 [Queue Producer] " + result.status, "blue");
+                event.target.reset();
+                // Tự động refresh bảng logs sau 500ms
+                setTimeout(loadLogs, 500);
+            } catch (error) {
+                addLog("Client Error: " + error, "red");
+            } finally {
+                button.disabled = false;
+                button.innerText = "📤 Send to Queue";
+            }
+        });
+
+        // ===== TOPIC: Broadcast =====
+        async function publishTopic() {
+            const input = document.getElementById("announcement");
+            const announcement = input.value.trim();
+            if (!announcement) {
+                alert("Bạn chưa nhập nội dung broadcast!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/messages/publish-topic', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ announcement })
+                });
+                const result = await response.json();
+                addLog("📢 [Topic Publisher] " + result.status, "#6f42c1");
+                input.value = "";
+            } catch (error) {
+                addLog("Topic Error: " + error, "red");
+            }
+        }
+
+        // ===== SSE: Kết nối nhận thông báo real-time =====
+        const statusList = document.getElementById("statusList");
+
+        function addLog(message, color = "black") {
+            const li = document.createElement("li");
+            li.innerHTML = `<span style="color: ${color}">[${new Date().toLocaleTimeString()}] ${message}</span>`;
+            statusList.appendChild(li);
+            statusList.scrollTop = statusList.scrollHeight;
+        }
+
+        function setupSSE() {
+            const eventSource = new EventSource("/api/messages/stream");
+
+            eventSource.onopen = function () {
+                statusList.innerHTML = "";
+                addLog("✅ Đã kết nối luồng SSE từ Server.", "green");
+            };
+
+            eventSource.addEventListener("message", function (event) {
+                addLog("Server: " + event.data, "purple");
+                // Auto-refresh bảng logs mỗi khi có event từ Queue
+                if (event.data.includes("THÀNH CÔNG") || event.data.includes("THẤT BẠI")) {
+                    setTimeout(loadLogs, 300);
+                }
+            });
+
+            eventSource.onerror = function () {
+                addLog("⚠️ Mất kết nối SSE. Đang kết nối lại...", "orange");
+                eventSource.close();
+                setTimeout(setupSSE, 3000);
+            };
+        }
+
+        setupSSE();
+
+        // ===== DATABASE LOGS =====
+        async function loadLogs() {
+            try {
+                const res = await fetch('/api/messages/logs');
+                const logs = await res.json();
+                const tbody = document.getElementById('logTableBody');
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:12px; color:#888;">Chưa có dữ liệu</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = '';
+                logs.forEach(log => {
+                    const processingTime = log.completeTimestamp && log.requestTimestamp
+                        ? ((log.completeTimestamp - log.requestTimestamp) / 1000).toFixed(1) + "s"
+                        : "-";
+                    let badgeClass = 'badge-pending';
+                    if (log.status === 'SUCCESS') badgeClass = 'badge-success';
+                    else if (log.status === 'FAILED') badgeClass = 'badge-failed';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="padding: 8px;">${log.id}</td>
+                        <td style="padding: 8px;">${log.recipient}</td>
+                        <td style="padding: 8px;">${log.subject}</td>
+                        <td style="padding: 8px;"><span class="badge ${badgeClass}">${log.status}</span></td>
+                        <td style="padding: 8px;">${processingTime}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                console.error("Failed to load logs", e);
+            }
+        }
+
+        // Load bảng ngay khi mở trang
+        loadLogs();
+
+        // ===== HỘP THƯ ĐẾN =====
+        async function checkInbox() {
+            const email = document.getElementById("checkEmail").value.trim();
+            if (!email) {
+                alert("Bạn chưa nhập email!");
+                return;
+            }
+
+            const container = document.getElementById("inboxMessages");
+            container.style.display = "block";
+            container.innerHTML = "<p>Đang tải hộp thư...</p>";
+
+            try {
+                const res = await fetch(`/api/messages/inbox?email=${encodeURIComponent(email)}`);
+                const messages = await res.json();
+
+                if (messages.length === 0) {
+                    container.innerHTML = "<p style='color: gray; font-style: italic;'>Hòm thư trống. Chưa có thư nào với status SUCCESS.</p>";
+                    return;
+                }
+
+                let contentHTML = '<ul style="padding-left: 0; list-style-type: none; margin: 0;">';
+                messages.forEach(msg => {
+                    const dateObj = new Date(msg.completeTimestamp);
+                    const bodyText = msg.body ? msg.body : '<em style="color:#999;">Không có nội dung</em>';
+                    contentHTML += `
+                        <li style="margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+                            <strong style="color: #d32f2f; font-size: 16px;">💌 ${msg.subject}</strong><br>
+                            <span style="font-size: 13px; color: #555;">Thời gian nhận: ${dateObj.toLocaleString()}</span>
+                            <div style="background: #f1f8ff; border-left: 3px solid #007bff; padding: 10px; margin-top: 8px; font-size: 14px; border-radius: 4px; white-space: pre-wrap;">
+                                ${bodyText}
+                            </div>
+                        </li>
+                    `;
+                });
+                contentHTML += '</ul>';
+                container.innerHTML = contentHTML;
+            } catch (e) {
+                container.innerHTML = "<p style='color: red;'>❌ Lỗi không tải được hộp thư. Có thể server chưa bật.</p>";
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+com\example\jmsdemo\repository\MessageLogRepository.class
+com\example\jmsdemo\model\EmailMessage.class
+com\example\jmsdemo\controller\JmsWebController.class
+com\example\jmsdemo\service\JmsReceiver.class
+com\example\jmsdemo\config\JmsConfig.class
+com\example\jmsdemo\service\JmsSender.class
+com\example\jmsdemo\JmsDemoApplication.class
+com\example\jmsdemo\model\MessageLog.class
+com\example\jmsdemo\service\SseNotificationService.class
